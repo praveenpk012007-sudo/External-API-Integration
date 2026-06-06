@@ -1,0 +1,157 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+
+<main class="bg-gradient-mesh" style="padding:2rem 0 4rem;">
+  <div class="container" style="max-width:700px;">
+    <div class="page-header animate-fade-up">
+      <h1 class="page-title">My Profile</h1>
+      <p class="page-subtitle">Manage your account settings and preferences</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Profile Card -->
+      <div class="col-md-4 animate-fade-up stagger-1">
+        <div class="card text-center">
+          <div class="card-body p-4">
+            <img src="<%= user.avatarUrl %>" alt="<%= user.name %>" class="avatar-lg mb-3" />
+            <h5 class="fw-bold mb-1"><%= user.name %></h5>
+            <p style="color:var(--text-muted);font-size:0.875rem;"><%= user.email %></p>
+            <% if (user.role === 'admin') { %>
+            <span class="badge badge-primary">Admin</span>
+            <% } else { %>
+            <span class="badge badge-info">User</span>
+            <% } %>
+            <hr style="border-color:var(--border);" />
+            <div class="text-start" style="font-size:0.8rem;color:var(--text-muted);">
+              <div class="d-flex justify-content-between mb-2">
+                <span>Auth Method</span>
+                <span style="color:var(--text-primary);font-weight:600;">
+                  <%= user.oauthProvider === 'local' ? '🔑 Email/Password' : (user.oauthProvider === 'google' ? '🔍 Google' : '🐱 GitHub') %>
+                </span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>API Requests</span>
+                <span style="color:var(--text-primary);font-weight:600;"><%= (user.apiStats?.totalRequests || 0).toLocaleString() %></span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Member Since</span>
+                <span style="color:var(--text-primary);font-weight:600;"><%= new Date(user.createdAt).toLocaleDateString('en-US', {month:'short',year:'numeric'}) %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="col-md-8 animate-fade-up stagger-2">
+        <!-- API Key -->
+        <div class="card mb-3">
+          <div class="card-header"><h6 class="mb-0 fw-bold">🔑 Your API Key</h6></div>
+          <div class="card-body">
+            <div class="input-group">
+              <input type="password" class="form-control font-mono" id="apiKeyDisplay" 
+                     value="<%= user.apiKey %>" readonly style="font-size:0.8rem;" />
+              <button class="btn btn-ghost" onclick="toggleApiKey()" title="Show/hide key">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+              <button class="btn btn-ghost" onclick="copyApiKey()" title="Copy key">
+                <i class="bi bi-clipboard-fill"></i>
+              </button>
+            </div>
+            <small style="color:var(--text-muted);font-size:0.75rem;margin-top:0.4rem;display:block;">
+              Use this key in the <code>Authorization: Bearer ak_...</code> header
+            </small>
+          </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="card">
+          <div class="card-header"><h6 class="mb-0 fw-bold">⚙️ Preferences</h6></div>
+          <div class="card-body">
+            <form id="prefForm">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label">Default City</label>
+                  <input type="text" class="form-control" id="prefCity" 
+                         value="<%= user.preferences?.defaultCity || 'London' %>" />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Default Currency</label>
+                  <select class="form-select" id="prefCurrency">
+                    <% ['USD','EUR','GBP','JPY','INR','AUD','CAD'].forEach(c => { %>
+                    <option value="<%= c %>" <%= (user.preferences?.defaultCurrency || 'USD') === c ? 'selected' : '' %>><%= c %></option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">News Country</label>
+                  <select class="form-select" id="prefCountry">
+                    <% [['us','🇺🇸 United States'],['gb','🇬🇧 United Kingdom'],['in','🇮🇳 India'],['au','🇦🇺 Australia'],['ca','🇨🇦 Canada']].forEach(([code,name]) => { %>
+                    <option value="<%= code %>" <%= (user.preferences?.newsCountry || 'us') === code ? 'selected' : '' %>><%= name %></option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Theme</label>
+                  <select class="form-select" id="prefTheme">
+                    <option value="dark" <%= (user.preferences?.theme || 'dark') === 'dark' ? 'selected' : '' %>>🌙 Dark</option>
+                    <option value="light" <%= (user.preferences?.theme || 'dark') === 'light' ? 'selected' : '' %>>☀️ Light</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary mt-3">
+                <i class="bi bi-check2-circle me-1"></i>Save Preferences
+              </button>
+              <span id="prefMsg" class="ms-3" style="font-size:0.875rem;"></span>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+<script>
+  function toggleApiKey() {
+    const input = document.getElementById('apiKeyDisplay');
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  function copyApiKey() {
+    const key = document.getElementById('apiKeyDisplay').value;
+    navigator.clipboard.writeText(key).then(() => showToast('API key copied!', 'success'));
+  }
+
+  document.getElementById('prefForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          preferences: {
+            defaultCity: document.getElementById('prefCity').value,
+            defaultCurrency: document.getElementById('prefCurrency').value,
+            newsCountry: document.getElementById('prefCountry').value,
+            theme: document.getElementById('prefTheme').value,
+          }
+        })
+      });
+      const data = await res.json();
+      const msg = document.getElementById('prefMsg');
+      if (data.success) {
+        msg.textContent = '✅ Saved!';
+        msg.style.color = 'var(--success)';
+      } else {
+        msg.textContent = '❌ Failed to save';
+        msg.style.color = 'var(--danger)';
+      }
+      setTimeout(() => msg.textContent = '', 3000);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>

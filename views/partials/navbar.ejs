@@ -1,0 +1,129 @@
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid px-4">
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="<%= user ? '/dashboard' : '/' %>">
+      <span style="font-size:1.4rem;">📡</span>
+      API Dashboard
+    </a>
+
+    <!-- Mobile Toggle -->
+    <button class="btn btn-ghost btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+
+    <!-- Nav Links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <% if (user) { %>
+      <ul class="navbar-nav me-auto ms-3 gap-1">
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+            <i class="bi bi-grid-3x3-gap-fill nav-icon"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/weather' ? 'active' : '' %>" href="/weather">
+            <i class="bi bi-cloud-sun-fill nav-icon"></i>Weather
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/news' ? 'active' : '' %>" href="/news">
+            <i class="bi bi-newspaper nav-icon"></i>News
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/currency' ? 'active' : '' %>" href="/currency">
+            <i class="bi bi-currency-exchange nav-icon"></i>Currency
+          </a>
+        </li>
+        <% if (user.role === 'admin') { %>
+        <li class="nav-item">
+          <a class="nav-link <%= currentPath === '/admin' ? 'active' : '' %>" href="/admin">
+            <i class="bi bi-shield-fill-check nav-icon"></i>Admin
+          </a>
+        </li>
+        <% } %>
+      </ul>
+
+      <!-- Right Side -->
+      <div class="d-flex align-items-center gap-3">
+        <!-- Live indicator -->
+        <div class="d-none d-md-flex align-items-center">
+          <span class="live-dot"></span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">Live</span>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        <div class="position-relative">
+          <button class="theme-toggle position-relative" id="notifBtn" title="Notifications">
+            <i class="bi bi-bell-fill"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" 
+                  style="background:var(--primary);font-size:0.6rem;" id="notifBadge">0</span>
+          </button>
+        </div>
+
+        <!-- User Menu -->
+        <div class="dropdown">
+          <button class="btn btn-ghost d-flex align-items-center gap-2 py-1 px-2" 
+                  id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="<%= user.avatarUrl %>" alt="<%= user.name %>" class="avatar" />
+            <span class="d-none d-md-inline" style="font-size:0.875rem;font-weight:600;">
+              <%= user.name.split(' ')[0] %>
+            </span>
+            <i class="bi bi-chevron-down" style="font-size:0.7rem;color:var(--text-muted);"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end mt-2" 
+              style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);">
+            <li class="px-3 py-2 border-bottom" style="border-color:var(--border)!important;">
+              <div style="font-weight:600;font-size:0.875rem;"><%= user.name %></div>
+              <div style="font-size:0.75rem;color:var(--text-muted);"><%= user.email %></div>
+              <% if (user.role === 'admin') { %>
+              <span class="badge badge-primary mt-1">Admin</span>
+              <% } %>
+            </li>
+            <li><a class="dropdown-item py-2" href="/profile" style="color:var(--text-secondary);font-size:0.875rem;">
+              <i class="bi bi-person-circle me-2"></i>Profile
+            </a></li>
+            <li><a class="dropdown-item py-2" href="/dashboard" style="color:var(--text-secondary);font-size:0.875rem;">
+              <i class="bi bi-key me-2"></i>API Keys
+            </a></li>
+            <li><hr class="dropdown-divider" style="border-color:var(--border);"></li>
+            <li><a class="dropdown-item py-2" href="/api/auth/logout" style="color:#f87171;font-size:0.875rem;">
+              <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </a></li>
+          </ul>
+        </div>
+      </div>
+      <% } else { %>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+        <a href="/login" class="btn btn-ghost btn-sm">Sign In</a>
+        <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</nav>
+
+<!-- Notification Dropdown Panel -->
+<div id="notifPanel" class="position-fixed d-none" 
+     style="top:70px;right:1.5rem;width:340px;z-index:9000;">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+      <span style="font-weight:700;font-size:0.875rem;">Notifications</span>
+      <button class="btn btn-ghost btn-sm" id="clearNotifs">Clear all</button>
+    </div>
+    <div id="notifList" style="max-height:360px;overflow-y:auto;">
+      <div class="text-center py-4" style="color:var(--text-muted);font-size:0.85rem;">
+        <i class="bi bi-bell-slash fs-3 d-block mb-2"></i>
+        No notifications yet
+      </div>
+    </div>
+  </div>
+</div>

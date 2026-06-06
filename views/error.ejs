@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+
+<main class="bg-gradient-mesh" style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+  <div class="text-center animate-fade-up" style="max-width:500px;">
+    <div class="error-code mb-2"><%= typeof statusCode !== 'undefined' ? statusCode : 500 %></div>
+    <h2 style="font-weight:700;margin-bottom:1rem;">
+      <% if (typeof statusCode !== 'undefined' && statusCode === 404) { %>
+        Page Not Found
+      <% } else if (typeof statusCode !== 'undefined' && statusCode === 403) { %>
+        Access Denied
+      <% } else if (typeof statusCode !== 'undefined' && statusCode === 401) { %>
+        Unauthorized
+      <% } else { %>
+        Something Went Wrong
+      <% } %>
+    </h2>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;">
+      <%= typeof message !== 'undefined' ? message : 'An unexpected error occurred. Please try again.' %>
+    </p>
+    <div class="d-flex gap-3 justify-content-center">
+      <button onclick="history.back()" class="btn btn-ghost">
+        <i class="bi bi-arrow-left me-1"></i>Go Back
+      </button>
+      <a href="<%= typeof user !== 'undefined' && user ? '/dashboard' : '/' %>" class="btn btn-primary">
+        <i class="bi bi-house-fill me-1"></i>
+        <%= typeof user !== 'undefined' && user ? 'Dashboard' : 'Home' %>
+      </a>
+    </div>
+
+    <!-- Quick links -->
+    <div class="mt-4 d-flex gap-3 justify-content-center flex-wrap">
+      <% if (typeof user !== 'undefined' && user) { %>
+      <a href="/weather" style="color:var(--text-muted);font-size:0.85rem;">🌤️ Weather</a>
+      <a href="/news" style="color:var(--text-muted);font-size:0.85rem;">📰 News</a>
+      <a href="/currency" style="color:var(--text-muted);font-size:0.85rem;">💱 Currency</a>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

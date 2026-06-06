@@ -1,0 +1,166 @@
+<%- include('../partials/head') %>
+
+<main class="bg-gradient-mesh auth-container">
+  <div class="auth-card animate-fade-up">
+    <div class="auth-logo">📡 API Dashboard</div>
+    <p class="text-center mb-4" style="color:var(--text-muted);font-size:0.875rem;">
+      Create your free account
+    </p>
+
+    <form id="registerForm">
+      <div class="mb-3">
+        <label class="form-label" for="regName">Full Name</label>
+        <div style="position:relative;">
+          <i class="bi bi-person-fill" style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          <input type="text" class="form-control" id="regName" placeholder="John Doe" 
+                 style="padding-left:2.5rem;" required autocomplete="name" />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regEmail">Email Address</label>
+        <div style="position:relative;">
+          <i class="bi bi-envelope-fill" style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          <input type="email" class="form-control" id="regEmail" placeholder="you@example.com" 
+                 style="padding-left:2.5rem;" required autocomplete="email" />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regPassword">Password</label>
+        <div style="position:relative;">
+          <i class="bi bi-lock-fill" style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          <input type="password" class="form-control" id="regPassword" placeholder="Min 8 chars, A-z, 0-9" 
+                 style="padding-left:2.5rem;" required autocomplete="new-password" />
+        </div>
+        <!-- Password strength -->
+        <div class="mt-2">
+          <div style="display:flex;gap:4px;height:3px;">
+            <div class="strength-bar" style="flex:1;border-radius:2px;background:var(--border);transition:all 0.3s;" id="sb1"></div>
+            <div class="strength-bar" style="flex:1;border-radius:2px;background:var(--border);transition:all 0.3s;" id="sb2"></div>
+            <div class="strength-bar" style="flex:1;border-radius:2px;background:var(--border);transition:all 0.3s;" id="sb3"></div>
+            <div class="strength-bar" style="flex:1;border-radius:2px;background:var(--border);transition:all 0.3s;" id="sb4"></div>
+          </div>
+          <div id="strengthLabel" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;"></div>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="regConfirm">Confirm Password</label>
+        <div style="position:relative;">
+          <i class="bi bi-shield-lock-fill" style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+          <input type="password" class="form-control" id="regConfirm" placeholder="Repeat password" 
+                 style="padding-left:2.5rem;" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 btn-lg mb-3" id="registerBtn">
+        <span id="regSpinner" class="spinner-border spinner-border-sm me-2 d-none"></span>
+        <i class="bi bi-person-plus-fill me-1" id="regIcon"></i>
+        Create Account
+      </button>
+
+      <div id="regError" class="text-center mb-2" style="color:#f87171;font-size:0.85rem;display:none;"></div>
+      <div id="regSuccess" class="text-center mb-2" style="color:#34d399;font-size:0.85rem;display:none;"></div>
+    </form>
+
+    <div class="divider">or sign up with</div>
+    <div class="d-flex gap-2 mb-4">
+      <a href="/api/auth/google" class="btn btn-google flex-fill">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.8 33.3 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 2.9l5.7-5.7C34.2 6.4 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 20-8.9 20-20 0-1.3-.1-2.7-.4-4z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.4 16 18.9 13 24 13c3.1 0 5.8 1.1 7.9 2.9l5.7-5.7C34.2 6.4 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-4.9l-6.2-5.2C29.4 35.6 26.8 36.5 24 36.5c-5.3 0-9.8-3.6-11.4-8.5L6.1 33.3C9.4 39.8 16.3 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.3-2.3 4.2-4.3 5.5l6.2 5.2C40.7 35.7 44 30.3 44 24c0-1.3-.1-2.7-.4-4z"/>
+        </svg>
+        Google
+      </a>
+      <a href="/api/auth/github" class="btn btn-github flex-fill">
+        <i class="bi bi-github"></i> GitHub
+      </a>
+    </div>
+
+    <p class="text-center mb-0" style="font-size:0.875rem;color:var(--text-muted);">
+      Already have an account? 
+      <a href="/login" style="color:var(--primary-light);font-weight:600;">Sign in</a>
+    </p>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+
+<script>
+  // Password strength checker
+  const passwordInput = document.getElementById('regPassword');
+  const bars = ['sb1','sb2','sb3','sb4'].map(id => document.getElementById(id));
+  const label = document.getElementById('strengthLabel');
+  const levels = [
+    { color: '#ef4444', text: 'Weak — add numbers and symbols' },
+    { color: '#f59e0b', text: 'Fair — try mixing cases' },
+    { color: '#10b981', text: 'Good — almost there!' },
+    { color: '#6366f1', text: 'Strong — great password!' },
+  ];
+
+  passwordInput.addEventListener('input', function() {
+    const val = this.value;
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    bars.forEach((bar, i) => {
+      bar.style.background = i < score ? levels[score-1].color : 'var(--border)';
+    });
+    label.textContent = val.length > 0 ? levels[score-1]?.text || '' : '';
+  });
+
+  // Register form submit
+  document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const errorDiv = document.getElementById('regError');
+    const successDiv = document.getElementById('regSuccess');
+    const btn = document.getElementById('registerBtn');
+    const spinner = document.getElementById('regSpinner');
+
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+
+    if (password !== confirm) {
+      errorDiv.textContent = 'Passwords do not match.';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    spinner.classList.remove('d-none');
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        successDiv.textContent = 'Account created! Redirecting to dashboard...';
+        successDiv.style.display = 'block';
+        setTimeout(() => window.location.href = '/dashboard', 1000);
+      } else {
+        const msgs = data.errors ? data.errors.map(e => e.msg).join(' ') : data.message;
+        errorDiv.textContent = msgs || 'Registration failed.';
+        errorDiv.style.display = 'block';
+      }
+    } catch (err) {
+      errorDiv.textContent = 'Network error. Please try again.';
+      errorDiv.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      spinner.classList.add('d-none');
+    }
+  });
+</script>

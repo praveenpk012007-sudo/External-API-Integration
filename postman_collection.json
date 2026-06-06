@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "External API Integration Dashboard",
+    "description": "Complete API collection for the External API Integration Dashboard. Set the `baseUrl` and `authToken` variables before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Test User\", \"email\": \"test@example.com\", \"password\": \"Test@1234\"}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["const r = pm.response.json();", "if (r.token) pm.collectionVariables.set('authToken', r.token);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"]},
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@dashboard.com\", \"password\": \"Admin@123456\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/profile", "host": ["{{baseUrl}}"], "path": ["api", "auth", "profile"]}
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather",
+      "item": [
+        {
+          "name": "Current Weather - London",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/weather/current/London", "host": ["{{baseUrl}}"], "path": ["api", "weather", "current", "London"]}
+          }
+        },
+        {
+          "name": "Current Weather - Tokyo",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/weather/current/Tokyo", "host": ["{{baseUrl}}"], "path": ["api", "weather", "current", "Tokyo"]}
+          }
+        },
+        {
+          "name": "7-Day Forecast - New York",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/weather/forecast/New York", "host": ["{{baseUrl}}"], "path": ["api", "weather", "forecast", "New York"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "News",
+      "item": [
+        {
+          "name": "Top Headlines",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/news?category=general&country=us&max=5",
+              "host": ["{{baseUrl}}"], "path": ["api", "news"],
+              "query": [
+                {"key": "category", "value": "general"},
+                {"key": "country", "value": "us"},
+                {"key": "max", "value": "5"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tech News",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/news?category=technology&max=10",
+              "host": ["{{baseUrl}}"], "path": ["api", "news"],
+              "query": [{"key": "category", "value": "technology"}, {"key": "max", "value": "10"}]
+            }
+          }
+        },
+        {
+          "name": "Search Articles",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/news/search?q=artificial intelligence&max=5",
+              "host": ["{{baseUrl}}"], "path": ["api", "news", "search"],
+              "query": [{"key": "q", "value": "artificial intelligence"}, {"key": "max", "value": "5"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Currency",
+      "item": [
+        {
+          "name": "Live Rates (USD base)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/currency/rates?base=USD",
+              "host": ["{{baseUrl}}"], "path": ["api", "currency", "rates"],
+              "query": [{"key": "base", "value": "USD"}]
+            }
+          }
+        },
+        {
+          "name": "Convert USD to EUR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{authToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {"raw": "{{baseUrl}}/api/currency/convert", "host": ["{{baseUrl}}"], "path": ["api", "currency", "convert"]},
+            "body": {"mode": "raw", "raw": "{\"amount\": 100, \"from\": \"USD\", \"to\": \"EUR\"}"}
+          }
+        },
+        {
+          "name": "Historical Rates (30 days)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/currency/historical?base=USD&days=30",
+              "host": ["{{baseUrl}}"], "path": ["api", "currency", "historical"],
+              "query": [{"key": "base", "value": "USD"}, {"key": "days", "value": "30"}]
+            }
+          }
+        },
+        {
+          "name": "List All Currencies",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/currency/list", "host": ["{{baseUrl}}"], "path": ["api", "currency", "list"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/admin/users?limit=20", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users"], "query": [{"key": "limit", "value": "20"}]}
+          }
+        },
+        {
+          "name": "Get Analytics (7 days)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/admin/analytics?days=7", "host": ["{{baseUrl}}"], "path": ["api", "admin", "analytics"], "query": [{"key": "days", "value": "7"}]}
+          }
+        },
+        {
+          "name": "Get API Logs",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": {"raw": "{{baseUrl}}/api/admin/logs?limit=20", "host": ["{{baseUrl}}"], "path": ["api", "admin", "logs"], "query": [{"key": "limit", "value": "20"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": {"raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"]}
+      }
+    }
+  ]
+}
